@@ -1,0 +1,85 @@
+streamer:
+  login: caseoh_
+  platform: twitch
+
+paths:
+  ffmpeg: C:/ffmpeg/bin/ffmpeg.exe
+  ffprobe: C:/ffmpeg/bin/ffprobe.exe
+  tools: tools
+  data: data
+  output: output
+  logs: logs
+  assets: assets
+
+fetch:
+  mode: full        # full = whole VOD; section = best 20 minutes only
+
+publish:            # clip_XX.txt next to each clip
+  streamer_name: CaseOh   # every title must contain this
+  description: |
+    Clip from CaseOh's stream. Watch him live: https://www.twitch.tv/{login}
+    All credit to CaseOh.
+  hashtags: ["#caseoh", "#caseohclips", "#shorts", "#funnymoments", "#gaming"]
+
+layout:
+  preset: default
+  presets:
+    default:
+      facecam: {x: 0, y: 160, w: 400, h: 267}
+      gameplay: {x: 474, y: 0, w: 972, h: 1080}
+      output: {w: 1080, h: 1920, fps: 30}
+      facecam_height: 720
+      facecam_eq: "brightness=0.05:contrast=1.12:gamma=1.2:saturation=1.1"
+      gameplay_eq: "gamma=1.08"
+
+scoring:
+  window_s: 30
+  step_s: 5
+  min_score: 0.5
+  weights: {chat_rate: 0.3, emotes: 0.2, audio: 0.2, viewer_clips: 0.3}
+  emotes: [KEKW, LUL, OMEGALUL, LMAO, Pog, PogChamp, ICANT, Clap, "😂"]
+  min_gap_s: 60
+  top_n: 15
+
+selection:
+  llm: ollama
+  ollama_model: gemma4:12b-it-q4_K_M
+  transcription_model: large-v3
+  transcription_device: cuda
+  transcription_compute_type: float16
+  vad_filter: false          # VAD dropped most speech under loud game audio
+  condition_on_previous_text: false   # stops repetition loops without VAD
+  drop_no_speech_above: 0.6  # drop a segment only if BOTH: probably not speech
+  drop_logprob_below: -0.7   # and low confidence
+  vad_parameters: {threshold: 0.3, min_silence_duration_ms: 1000}
+  ollama_options: {num_ctx: 8192, num_predict: 400, temperature: 0.2}
+  ollama_think: false
+  ollama_timeout_s: 90
+  clip_min_s: 15
+  clip_max_s: 50
+  keep_max: 8
+
+render:
+  encoder: h264_nvenc
+  bitrate: 12M
+  loudness_lufs: -14
+  hook_seconds: 2.5
+  zoom: {max: 1.18, ease_s: 0.25, trigger: audio_peak}
+
+captions:
+  words_per_line: 3
+  font: assets/fonts/Montserrat-ExtraBold.ttf
+  size: 84
+  highlight_color: "&H0000FFFF"   # ASS BGR, yellow = highlighted word
+  secondary_color: "&H00FFFFFF"   # ASS BGR, white = not-yet-spoken words
+  y_position: 0.40                # fraction of output height (facecam/gameplay seam)
+  uppercase: true
+  max_width_pct: 0.90
+  safe_zone_bottom: 1500          # no text below this y
+  safe_zone_right_edge: 120       # no text within this many px of right edge
+
+sfx:
+  rules:
+    - {on: clip_start, file: whoosh.wav, gain_db: -6}
+    - {on: loudest_peak, file: hit.wav, gain_db: -4}
+    - {on: keyword, words: ["what", "no way", "bro"], file: ding.wav, gain_db: -8, max_per_clip: 2}

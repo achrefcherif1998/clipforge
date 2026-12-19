@@ -1,0 +1,23 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+data/
+output/
+logs/
+*.mp4
+*.wav
+*.json
+*.csv
+*.log
+scratch/git-stale/
+trash/
+
+# keep the public repo clean
+scratch/
+tools/*.exe
+tools/*.pdb
+.claude/settings.local.json
+.pytest_cache/
+Banner*.png
+Profile picture*.png

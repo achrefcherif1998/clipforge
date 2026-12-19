@@ -1,0 +1,13 @@
+yt-dlp
+requests
+pyyaml
+python-dotenv
+numpy
+pandas
+faster-whisper
+soundfile
+scipy
+jinja2
+ctranslate2
+Pillow
+matplotlib
